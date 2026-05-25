@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger Bangor — Sales Dashboard Q1 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f11;
+    --bg2: #16181c;
+    --bg3: #1e2126;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f0;
+    --text2: #9a9faa;
+    --text3: #5c616b;
+    --accent: #ff5c2a;
+    --accent2: #ff8a5b;
+    --teal: #1dd4a0;
+    --blue: #4090e0;
+    --amber: #f5b942;
+    --card-radius: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 40px;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .header-left {}
+  .brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .header h1 span { color: var(--text2); font-weight: 400; }
+
+  /* FILTER TABS */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 12px;
+    color: var(--text3);
+    margin-right: 4px;
+  }
+  .tab-btn {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    background: var(--bg2);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255,92,42,0.35);
+  }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .kpi-card:hover { border-color: var(--border2); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+  }
+  .kpi-card.accent1::before { background: var(--accent); }
+  .kpi-card.accent2::before { background: var(--teal); }
+  .kpi-card.accent3::before { background: var(--blue); }
+  .kpi-card.accent4::before { background: var(--amber); }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .kpi-icon {
+    position: absolute;
+    top: 18px; right: 18px;
+    font-size: 20px;
+    opacity: 0.25;
+  }
+
+  /* CHARTS GRID */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .chart-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 24px;
+  }
+  .chart-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .chart-subtitle {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 20px;
+  }
+
+  /* BOTTOM GRID */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* CATEGORY BARS */
+  .cat-list { display: flex; flex-direction: column; gap: 12px; }
+  .cat-row { display: flex; flex-direction: column; gap: 5px; }
+  .cat-header { display: flex; justify-content: space-between; align-items: center; }
+  .cat-name { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .cat-val { font-size: 12px; font-weight: 600; color: var(--text); font-family: 'Space Grotesk', sans-serif; }
+  .cat-bar-bg { height: 5px; background: var(--bg3); border-radius: 100px; overflow: hidden; }
+  .cat-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* PAYMENT DONUT — custom */
+  .pay-wrap { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .pay-chart-wrap { position: relative; width: 180px; height: 180px; }
+  .pay-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+  .pay-center-val { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .pay-center-lbl { font-size: 10px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+  .pay-legend { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .pay-leg-row { display: flex; align-items: center; justify-content: space-between; }
+  .pay-leg-left { display: flex; align-items: center; gap: 8px; }
+  .pay-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .pay-leg-name { font-size: 12px; color: var(--text2); }
+  .pay-leg-val { font-size: 12px; font-weight: 600; color: var(--text); font-family: 'Space Grotesk', sans-serif; }
+
+  /* QTY BAR */
+  .qty-chart-wrap { position: relative; width: 100%; height: 200px; }
+
+  /* TRANSITIONS */
+  .kpi-value, .cat-val, .pay-leg-val { transition: all 0.3s ease; }
+
+  /* Divider */
+  .section-divider {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  footer {
+    margin-top: 32px;
+    font-size: 11px;
+    color: var(--text3);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="brand">🍔 Burger Bangor</div>
+    <h1>Sales Dashboard <span>Q1 2026</span></h1>
+  </div>
+  <div>
+    <div class="filter-label" style="margin-bottom:8px; font-size:11px; color:var(--text3); letter-spacing:0.08em; text-transform:uppercase;">Filter Periode</div>
+    <div class="filter-row">
+      <button class="tab-btn" onclick="setMonth('all')">All Q1</button>
+      <button class="tab-btn" onclick="setMonth('jan')">Januari</button>
+      <button class="tab-btn" onclick="setMonth('feb')">Februari</button>
+      <button class="tab-btn" onclick="setMonth('mar')">Maret</button>
+    </div>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="section-divider">Ringkasan</div>
+<div class="kpi-grid">
+  <div class="kpi-card accent1">
+    <div class="kpi-label">Total Omzet</div>
+    <div class="kpi-value" id="kpi-revenue">—</div>
+    <div class="kpi-sub" id="kpi-revenue-sub"></div>
+    <div class="kpi-icon">💰</div>
+  </div>
+  <div class="kpi-card accent2">
+    <div class="kpi-label">Total Transaksi</div>
+    <div class="kpi-value" id="kpi-trx">—</div>
+    <div class="kpi-sub" id="kpi-trx-sub"></div>
+    <div class="kpi-icon">🧾</div>
+  </div>
+  <div class="kpi-card accent3">
+    <div class="kpi-label">Total Item Terjual</div>
+    <div class="kpi-value" id="kpi-items">—</div>
+    <div class="kpi-sub" id="kpi-items-sub"></div>
+    <div class="kpi-icon">📦</div>
+  </div>
+  <div class="kpi-card accent4">
+    <div class="kpi-label">Rata-rata / Transaksi</div>
+    <div class="kpi-value" id="kpi-avg">—</div>
+    <div class="kpi-sub" id="kpi-avg-sub"></div>
+    <div class="kpi-icon">📊</div>
+  </div>
+</div>
+
+<!-- MAIN CHARTS -->
+<div class="section-divider">Analitik</div>
+<div class="charts-grid">
+  <div class="chart-card">
+    <div class="chart-title">Tren Pendapatan Harian</div>
+    <div class="chart-subtitle" id="trend-subtitle">Total omzet per hari</div>
+    <div style="position: relative; width: 100%; height: 240px;">
+      <canvas id="trendChart" role="img" aria-label="Grafik tren pendapatan harian Burger Bangor Q1 2026">Data tren pendapatan harian.</canvas>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Kontribusi per Kategori Menu</div>
+    <div class="chart-subtitle">Total penjualan per kategori</div>
+    <div class="cat-list" id="cat-list"></div>
+  </div>
+</div>
+
+<!-- BOTTOM CHARTS -->
+<div class="bottom-grid">
+  <div class="chart-card">
+    <div class="chart-title">Distribusi Qty Pembelian</div>
+    <div class="chart-subtitle">Frekuensi jumlah item per transaksi</div>
+    <div class="qty-chart-wrap">
+      <canvas id="qtyChart" role="img" aria-label="Distribusi kuantitas pembelian per transaksi">Data distribusi kuantitas.</canvas>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Metode Pembayaran</div>
+    <div class="chart-subtitle">Proporsi metode bayar</div>
+    <div class="pay-wrap">
+      <div class="pay-chart-wrap">
+        <canvas id="payChart" role="img" aria-label="Proporsi metode pembayaran">Data metode pembayaran.</canvas>
+        <div class="pay-center">
+          <div class="pay-center-val" id="pay-dominant-pct">—</div>
+          <div class="pay-center-lbl" id="pay-dominant-name">—</div>
+        </div>
+      </div>
+      <div class="pay-legend" id="pay-legend"></div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Top Menu berdasarkan Kontribusi</div>
+    <div class="chart-subtitle">Breakdown per kategori</div>
+    <div style="position: relative; width: 100%; height: 200px;">
+      <canvas id="catPieChart" role="img" aria-label="Proporsi kontribusi tiap kategori menu">Data kontribusi kategori.</canvas>
+    </div>
+    <div id="cat-pie-legend" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;"></div>
+  </div>
+</div>
+
+<footer>
+  Dataset: Burger Bangor 2000 Transaksi — Q1 2026 (Jan–Mar) &nbsp;·&nbsp; Dashboard dibuat otomatis
+</footer>
+
+<script>
+const DATA = {
+  all: {
+    total_revenue: 89658000,
+    total_transactions: 2000,
+    total_items: 3415,
+    avg_transaction: 44829,
+    daily: {"2026-01-02":1306500,"2026-01-03":1216000,"2026-01-04":1313500,"2026-01-05":1167000,"2026-01-06":1499000,"2026-01-07":1690000,"2026-01-08":1389000,"2026-01-09":1161000,"2026-01-10":1355500,"2026-01-11":1525000,"2026-01-12":1607500,"2026-01-13":1298000,"2026-01-14":1927500,"2026-01-15":1208500,"2026-01-16":1081500,"2026-01-17":1114500,"2026-01-18":1085000,"2026-01-19":1309000,"2026-01-20":1307500,"2026-01-21":1567500,"2026-01-22":935000,"2026-01-23":1251000,"2026-01-24":1144000,"2026-01-25":1122000,"2026-01-26":1355000,"2026-01-27":1180000,"2026-01-28":1379000,"2026-01-29":1443500,"2026-01-30":1396500,"2026-01-31":1126500,"2026-02-01":1082000,"2026-02-02":1298500,"2026-02-03":1120500,"2026-02-04":1618000,"2026-02-05":1315000,"2026-02-06":1428500,"2026-02-07":1456500,"2026-02-08":1315000,"2026-02-09":1441000,"2026-02-10":1248500,"2026-02-11":1364500,"2026-02-12":1337500,"2026-02-13":1052000,"2026-02-14":1378000,"2026-02-15":1196500,"2026-02-16":1376500,"2026-02-17":1516000,"2026-02-18":1377500,"2026-02-19":1197000,"2026-02-20":1382500,"2026-02-21":1298500,"2026-02-22":1087500,"2026-02-23":1189500,"2026-02-24":1064500,"2026-02-25":1191500,"2026-02-26":1064500,"2026-02-27":1262000,"2026-02-28":1559000,"2026-03-01":1257000,"2026-03-02":1407500,"2026-03-03":1672500,"2026-03-04":1176500,"2026-03-05":1168500,"2026-03-06":1205000,"2026-03-07":1264500,"2026-03-08":1582000,"2026-03-09":1069000,"2026-03-10":1387000,"2026-03-11":788500},
+    category: {"BURGER BEEF":39560000,"SAUSAGE":15235000,"BURGER CHICKEN":14842500,"SIDE DISH":12395000,"BURGER FISH":7625500},
+    qty_dist: {"1":1079,"2":587,"3":219,"4":70,"5":45},
+    payment: {"QRIS":60.3,"Tunai":22.4,"Debit":17.3}
+  },
+  jan: {
+    total_revenue: 39461500,
+    total_transactions: 867,
+    total_items: 1483,
+    avg_transaction: 45514,
+    daily: {"2026-01-02":1306500,"2026-01-03":1216000,"2026-01-04":1313500,"2026-01-05":1167000,"2026-01-06":1499000,"2026-01-07":1690000,"2026-01-08":1389000,"2026-01-09":1161000,"2026-01-10":1355500,"2026-01-11":1525000,"2026-01-12":1607500,"2026-01-13":1298000,"2026-01-14":1927500,"2026-01-15":1208500,"2026-01-16":1081500,"2026-01-17":1114500,"2026-01-18":1085000,"2026-01-19":1309000,"2026-01-20":1307500,"2026-01-21":1567500,"2026-01-22":935000,"2026-01-23":1251000,"2026-01-24":1144000,"2026-01-25":1122000,"2026-01-26":1355000,"2026-01-27":1180000,"2026-01-28":1379000,"2026-01-29":1443500,"2026-01-30":1396500,"2026-01-31":1126500},
+    category: {"BURGER BEEF":17550000,"BURGER CHICKEN":6982500,"SAUSAGE":6864500,"SIDE DISH":4360000,"BURGER FISH":3704500},
+    qty_dist: {"1":465,"2":255,"3":99,"4":29,"5":19},
+    payment: {"QRIS":60.8,"Tunai":22.0,"Debit":17.2}
+  },
+  feb: {
+    total_revenue: 36218500,
+    total_transactions: 819,
+    total_items: 1400,
+    avg_transaction: 44222,
+    daily: {"2026-02-01":1082000,"2026-02-02":1298500,"2026-02-03":1120500,"2026-02-04":1618000,"2026-02-05":1315000,"2026-02-06":1428500,"2026-02-07":1456500,"2026-02-08":1315000,"2026-02-09":1441000,"2026-02-10":1248500,"2026-02-11":1364500,"2026-02-12":1337500,"2026-02-13":1052000,"2026-02-14":1378000,"2026-02-15":1196500,"2026-02-16":1376500,"2026-02-17":1516000,"2026-02-18":1377500,"2026-02-19":1197000,"2026-02-20":1382500,"2026-02-21":1298500,"2026-02-22":1087500,"2026-02-23":1189500,"2026-02-24":1064500,"2026-02-25":1191500,"2026-02-26":1064500,"2026-02-27":1262000,"2026-02-28":1559000},
+    category: {"BURGER BEEF":15991000,"SAUSAGE":5972000,"SIDE DISH":5933000,"BURGER CHICKEN":5497500,"BURGER FISH":2825000},
+    qty_dist: {"1":437,"2":246,"3":90,"4":29,"5":17},
+    payment: {"QRIS":60.9,"Tunai":21.5,"Debit":17.6}
+  },
+  mar: {
+    total_revenue: 13978000,
+    total_transactions: 314,
+    total_items: 532,
+    avg_transaction: 44515,
+    daily: {"2026-03-01":1257000,"2026-03-02":1407500,"2026-03-03":1672500,"2026-03-04":1176500,"2026-03-05":1168500,"2026-03-06":1205000,"2026-03-07":1264500,"2026-03-08":1582000,"2026-03-09":1069000,"2026-03-10":1387000,"2026-03-11":788500},
+    category: {"BURGER BEEF":6019000,"SAUSAGE":2398500,"BURGER CHICKEN":2362500,"SIDE DISH":2102000,"BURGER FISH":1096000},
+    qty_dist: {"1":177,"2":86,"3":30,"4":12,"5":9},
+    payment: {"QRIS":57.3,"Tunai":25.5,"Debit":17.2}
+  }
+};
+
+const CAT_COLORS = {
+  "BURGER BEEF": "#ff5c2a",
+  "SAUSAGE": "#1dd4a0",
+  "BURGER CHICKEN": "#4090e0",
+  "SIDE DISH": "#f5b942",
+  "BURGER FISH": "#9b7fe8"
+};
+const PAY_COLORS = { "QRIS": "#1dd4a0", "Tunai": "#f5b942", "Debit": "#4090e0" };
+
+function fmtRp(val) {
+  if (val >= 1000000) return 'Rp ' + (val / 1000000).toFixed(1) + 'Jt';
+  if (val >= 1000) return 'Rp ' + (val / 1000).toFixed(0) + 'rb';
+  return 'Rp ' + val;
+}
+function fmtRpFull(val) {
+  return 'Rp ' + val.toLocaleString('id-ID');
+}
+function fmtNum(val) {
+  return val.toLocaleString('id-ID');
+}
+
+let trendChart = null;
+let qtyChart = null;
+let payChart = null;
+let catPieChart = null;
+let currentMonth = 'all';
+
+function setMonth(m) {
+  currentMonth = m;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.textContent.trim().toLowerCase().includes(m === 'all' ? 'all' : m === 'jan' ? 'jan' : m === 'feb' ? 'feb' : 'mar')) {
+      b.classList.add('active');
+    }
+  });
+  renderAll(m);
+}
+
+function renderAll(m) {
+  const d = DATA[m];
+  renderKPI(d);
+  renderTrend(d);
+  renderCategories(d);
+  renderQty(d);
+  renderPayment(d);
+  renderCatPie(d);
+}
+
+function renderKPI(d) {
+  document.getElementById('kpi-revenue').textContent = fmtRp(d.total_revenue);
+  document.getElementById('kpi-revenue-sub').textContent = fmtRpFull(d.total_revenue);
+  document.getElementById('kpi-trx').textContent = fmtNum(d.total_transactions);
+  document.getElementById('kpi-trx-sub').textContent = 'transaksi tercatat';
+  document.getElementById('kpi-items').textContent = fmtNum(d.total_items);
+  document.getElementById('kpi-items-sub').textContent = 'item terjual';
+  document.getElementById('kpi-avg').textContent = fmtRp(d.avg_transaction);
+  document.getElementById('kpi-avg-sub').textContent = 'per transaksi';
+}
+
+function renderTrend(d) {
+  const labels = Object.keys(d.daily).map(k => {
+    const parts = k.split('-');
+    return parts[2] + '/' + parts[1];
+  });
+  const values = Object.values(d.daily);
+
+  if (trendChart) { trendChart.destroy(); trendChart = null; }
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Omzet Harian',
+        data: values,
+        borderColor: '#ff5c2a',
+        backgroundColor: 'rgba(255,92,42,0.08)',
+        borderWidth: 2,
+        pointRadius: values.length > 20 ? 0 : 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#ff5c2a',
+        tension: 0.35,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e2126',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#9a9faa',
+          bodyColor: '#f0f0f0',
+          callbacks: {
+            label: ctx => 'Rp ' + ctx.parsed.y.toLocaleString('id-ID')
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: {
+            color: '#5c616b',
+            font: { size: 10 },
+            maxTicksLimit: 10,
+            maxRotation: 0
+          }
+        },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: {
+            color: '#5c616b',
+            font: { size: 10 },
+            callback: v => 'Rp ' + (v/1000000).toFixed(1) + 'Jt'
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderCategories(d) {
+  const cats = Object.entries(d.category).sort((a,b) => b[1]-a[1]);
+  const maxVal = cats[0][1];
+  const container = document.getElementById('cat-list');
+  container.innerHTML = '';
+  cats.forEach(([name, val]) => {
+    const pct = Math.round(val / maxVal * 100);
+    const color = CAT_COLORS[name] || '#888';
+    const row = document.createElement('div');
+    row.className = 'cat-row';
+    row.innerHTML = `
+      <div class="cat-header">
+        <span class="cat-name">${name}</span>
+        <span class="cat-val">${fmtRp(val)}</span>
+      </div>
+      <div class="cat-bar-bg">
+        <div class="cat-bar-fill" style="width:${pct}%; background:${color};"></div>
+      </div>`;
+    container.appendChild(row);
+  });
+}
+
+function renderQty(d) {
+  const labels = Object.keys(d.qty_dist).map(k => k + ' pcs');
+  const values = Object.values(d.qty_dist);
+
+  if (qtyChart) { qtyChart.destroy(); qtyChart = null; }
+  const ctx = document.getElementById('qtyChart').getContext('2d');
+  qtyChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Frekuensi',
+        data: values,
+        backgroundColor: ['rgba(255,92,42,0.85)','rgba(64,144,224,0.85)','rgba(29,212,160,0.85)','rgba(245,185,66,0.85)','rgba(155,127,232,0.85)'],
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e2126',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#9a9faa',
+          bodyColor: '#f0f0f0',
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: '#5c616b', font: { size: 11 } }
+        },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#5c616b', font: { size: 10 } }
+        }
+      }
+    }
+  });
+}
+
+function renderPayment(d) {
+  const entries = Object.entries(d.payment).sort((a,b) => b[1]-a[1]);
+  const labels = entries.map(e => e[0]);
+  const values = entries.map(e => e[1]);
+  const colors = labels.map(l => PAY_COLORS[l] || '#888');
+
+  if (payChart) { payChart.destroy(); payChart = null; }
+  const ctx = document.getElementById('payChart').getContext('2d');
+  payChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: colors,
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '72%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e2126',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#9a9faa',
+          bodyColor: '#f0f0f0',
+          callbacks: { label: ctx => ctx.label + ': ' + ctx.parsed + '%' }
+        }
+      }
+    }
+  });
+
+  // Center dominant
+  document.getElementById('pay-dominant-pct').textContent = entries[0][1] + '%';
+  document.getElementById('pay-dominant-name').textContent = entries[0][0];
+
+  // Legend
+  const legend = document.getElementById('pay-legend');
+  legend.innerHTML = '';
+  entries.forEach(([name, val]) => {
+    const row = document.createElement('div');
+    row.className = 'pay-leg-row';
+    row.innerHTML = `
+      <div class="pay-leg-left">
+        <div class="pay-dot" style="background:${PAY_COLORS[name] || '#888'}"></div>
+        <span class="pay-leg-name">${name}</span>
+      </div>
+      <span class="pay-leg-val">${val}%</span>`;
+    legend.appendChild(row);
+  });
+}
+
+function renderCatPie(d) {
+  const entries = Object.entries(d.category).sort((a,b) => b[1]-a[1]);
+  const labels = entries.map(e => e[0]);
+  const values = entries.map(e => e[1]);
+  const total = values.reduce((a,b) => a+b, 0);
+  const colors = labels.map(l => CAT_COLORS[l] || '#888');
+
+  if (catPieChart) { catPieChart.destroy(); catPieChart = null; }
+  const ctx = document.getElementById('catPieChart').getContext('2d');
+  catPieChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: colors,
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e2126',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#9a9faa',
+          bodyColor: '#f0f0f0',
+          callbacks: {
+            label: ctx => ctx.label + ': ' + Math.round(ctx.parsed/total*100) + '%'
+          }
+        }
+      }
+    }
+  });
+
+  const legend = document.getElementById('cat-pie-legend');
+  legend.innerHTML = '';
+  entries.forEach(([name, val]) => {
+    const pct = Math.round(val/total*100);
+    const span = document.createElement('span');
+    span.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);';
+    span.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${CAT_COLORS[name]||'#888'};flex-shrink:0;"></span>${name.replace('BURGER ','')} ${pct}%`;
+    legend.appendChild(span);
+  });
+}
+
+// Init
+setMonth('all');
+</script>
+</body>
+</html>
